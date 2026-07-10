@@ -1,0 +1,13 @@
+[package]
+name = "data-viewer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windows-reactor = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
+
+datafusion = "54.0.0"
+tokio = { version = "1.52.3", features = ["full"] }
+
+[build-dependencies]
+windows-reactor-setup = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
