@@ -1,10 +1,15 @@
 use crate::{card, muted};
+use data::QueryEngine;
 use windows_reactor::{
-    border, button, text_block, vstack, ComboBox, Element, ElementExt, IntoCallback, ThemeRef,
-    Thickness,
+    border, button, text_block, vstack, ComboBox, Element, ElementExt, HookRef, IntoCallback,
+    ThemeRef, Thickness,
 };
 
-pub fn dataset_panel(theme_index: i32, on_theme_changed: impl IntoCallback<i32>) -> Element {
+pub fn dataset_panel(
+    query_state: HookRef<QueryEngine>,
+    theme_index: i32,
+    on_theme_changed: impl IntoCallback<i32>,
+) -> Element {
     let file_summary = border(
         vstack((
             text_block("sample.parquet").bold(),
@@ -54,11 +59,22 @@ pub fn dataset_panel(theme_index: i32, on_theme_changed: impl IntoCallback<i32>)
         vstack((
             text_block("数据集").font_size(20.0).bold(),
             muted("读取 CSV / Parquet 后，可直接用 SQL 查询。"),
-            button("打开文件").accent(),
+            button("打开文件")
+                .on_click(move || open_file(&query_state.borrow()))
+                .accent(),
             Element::from(file_summary),
             Element::from(appearance),
             Element::from(formats),
         ))
         .spacing(16.0),
     )
+}
+
+fn open_file(query_engine: &QueryEngine) {
+    query_engine
+        .open_csv2(
+            "pricing_record",
+            "D:\\code\\bevy-project\\data-viewer\\pricing_record.csv",
+        )
+        .unwrap();
 }

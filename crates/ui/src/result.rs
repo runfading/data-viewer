@@ -1,35 +1,67 @@
 use crate::{card, muted};
+use data::TableResult;
 use windows_reactor::{
     border, hstack, scroll_view, text_block, vstack, Element, ElementExt,
-    ScrollViewContentOrientation, ThemeRef, Thickness,
+    MutationState, ScrollViewContentOrientation, ThemeRef, Thickness,
 };
 
-pub fn result_panel() -> Element {
-    let header = hstack((
-        table_cell("id", 110.0, true),
-        table_cell("name", 190.0, true),
-        table_cell("age", 130.0, true),
-        table_cell("score", 170.0, true),
-        table_cell("active", 150.0, true),
-    ));
+pub fn result_panel(state: &MutationState<TableResult>) -> Element {
+    match state {
+        MutationState::Idle => result_message(
+            "查询结果",
+            "执行 SQL 后将在这里显示结果。",
+            ThemeRef::SecondaryText,
+        ),
+        MutationState::Loading => {
+            result_message("查询结果", "正在执行查询...", ThemeRef::SecondaryText)
+        }
+        MutationState::Error(error) => result_message("查询失败", error, ThemeRef::SystemCritical),
+        MutationState::Success(result) => table_result(result),
+    }
+}
 
-    let rows: Vec<Element> = (1..=30)
-        .map(|id| {
-            hstack((
-                table_cell(id.to_string(), 110.0, false),
-                table_cell(format!("user_{id}"), 190.0, false),
-                table_cell((20 + id).to_string(), 130.0, false),
-                table_cell(format!("{:.2}", 60.0 + id as f64 * 0.37), 170.0, false),
-                table_cell(if id % 2 == 0 { "True" } else { "False" }, 150.0, false),
-            ))
+fn result_message(title: &str, message: &str, color: ThemeRef) -> Element {
+    card(
+        vstack((
+            text_block(title).font_size(20.0).bold(),
+            text_block(message).font_size(13.0).foreground(color),
+        ))
+        .spacing(6.0),
+    )
+}
+
+fn table_result(result: &TableResult) -> Element {
+    let width = 160.0;
+    let header = hstack(
+        result
+            .columns
+            .iter()
+            .cloned()
+            .map(|value| table_cell(value, width, true))
+            .collect::<Vec<_>>(),
+    );
+    let rows = result
+        .rows
+        .iter()
+        .map(|row| {
+            hstack(
+                row.iter()
+                    .cloned()
+                    .map(|value| table_cell(value, width, false))
+                    .collect::<Vec<_>>(),
+            )
             .into()
         })
-        .collect();
+        .collect::<Vec<Element>>();
 
     card(
         vstack((
             text_block("查询结果").font_size(20.0).bold(),
-            muted("100 行，5 列"),
+            muted(format!(
+                "{} 行，{} 列",
+                result.rows.len(),
+                result.columns.len()
+            )),
             scroll_view(vstack((Element::from(header), Element::from(vstack(rows)))))
                 .height(440.0)
                 .content_orientation(ScrollViewContentOrientation::Both),
