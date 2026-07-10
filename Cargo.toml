@@ -3,11 +3,22 @@ name = "data-viewer"
 version = "0.1.0"
 edition = "2024"
 
+[workspace]
+members = [
+    "crates/ui", "crates/data"
+]
+
 [dependencies]
 windows-reactor = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
+ui = { workspace = true }
 
+[workspace.dependencies]
+windows-reactor = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
 datafusion = "54.0.0"
-tokio = { version = "1.52.3", features = ["full"] }
+tokio = "1.52.3"
+
+ui = { path = "crates/ui" }
+data = { path = "crates/data" }
 
 [build-dependencies]
 windows-reactor-setup = { git = "https://github.com/microsoft/windows-rs", branch = "master" }

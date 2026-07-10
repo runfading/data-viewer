@@ -1,4 +1,4 @@
-use crate::ui::{card, muted};
+use crate::{card, muted};
 use windows_reactor::{
     button, hstack, text_block, text_box, vstack, Element, ElementExt, SetState,
 };

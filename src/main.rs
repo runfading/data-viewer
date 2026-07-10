@@ -1,9 +1,5 @@
-mod ui;
-mod data;
-
-use crate::ui::app;
+use ui::app;
 use windows_reactor::*;
-use crate::data::QueryEngine;
 
 fn main() -> Result<()> {
     bootstrap()?;

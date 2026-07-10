@@ -1,4 +1,4 @@
-use crate::ui::{card, muted};
+use crate::{card, muted};
 use windows_reactor::{
     border, hstack, scroll_view, text_block, vstack, Element, ElementExt,
     ScrollViewContentOrientation, ThemeRef, Thickness,

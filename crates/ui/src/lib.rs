@@ -2,9 +2,9 @@ mod dataset;
 mod query;
 mod result;
 
-use crate::ui::dataset::dataset_panel;
-use crate::ui::query::query_panel;
-use crate::ui::result::result_panel;
+use crate::dataset::dataset_panel;
+use crate::query::query_panel;
+use crate::result::result_panel;
 use windows_reactor::*;
 
 fn card(content: impl Into<Element>) -> Element {
@@ -38,19 +38,19 @@ pub fn app(cx: &mut RenderCx) -> Element {
                 _ => RequestedTheme::Default,
             });
         })
-        .grid_column(0),
+            .grid_column(0),
         // 查询和结果页
         grid((
             query_panel(sql, set_sql).grid_row(0),
             result_panel().grid_row(1),
         ))
-        .rows([GridLength::Star(1.0), GridLength::Star(2.0)])
-        .grid_column(1),
+            .rows([GridLength::Star(1.0), GridLength::Star(2.0)])
+            .grid_column(1),
     ))
-    .columns([GridLength::Star(1.0), GridLength::Star(3.0)])
-    .column_spacing(16.0)
-    .background(ThemeRef::SolidBackground)
-    .padding(Thickness::uniform(16.0));
+        .columns([GridLength::Star(1.0), GridLength::Star(3.0)])
+        .column_spacing(16.0)
+        .background(ThemeRef::SolidBackground)
+        .padding(Thickness::uniform(16.0));
 
     content.into()
 }
