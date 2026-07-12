@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 windows-reactor = { workspace = true }
-data = { workspace = true }
+app-types = { workspace = true }
+app-service = { workspace = true }

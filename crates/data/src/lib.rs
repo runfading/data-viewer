@@ -1,39 +1,47 @@
+use app_service::{DataService, ServiceResult};
+use app_types::TableResult;
 use datafusion::arrow::array::RecordBatch;
 use datafusion::arrow::util::display::array_value_to_string;
-use datafusion::common::Result;
+use datafusion::common::Result as DataFusionResult;
 use datafusion::prelude::*;
+use tokio::runtime::{Builder, Runtime};
 
-#[derive(Clone, Default, Debug, PartialEq)]
-pub struct TableResult {
-    pub columns: Vec<String>,
-    pub rows: Vec<Vec<String>>,
+pub struct DataFusionService {
+    context: SessionContext,
+    runtime: Runtime,
 }
 
-#[derive(Clone)]
-pub struct QueryEngine {
-    ctx: SessionContext,
-}
+impl DataFusionService {
+    pub fn new() -> ServiceResult<Self> {
+        let runtime = Builder::new_multi_thread()
+            .enable_all()
+            .thread_name("data-viewer-worker")
+            .build()
+            .map_err(|error| error.to_string())?;
 
-impl QueryEngine {
-    pub fn new() -> Self {
-        Self {
-            ctx: SessionContext::new(),
-        }
+        Ok(Self {
+            context: SessionContext::new(),
+            runtime,
+        })
     }
 
-    pub async fn open_csv(&self, table_name: &str, filename: &str) -> Result<()> {
-        self.ctx
-            .register_csv(table_name, filename, CsvReadOptions::new())
+    async fn register_csv(
+        context: SessionContext,
+        table_name: String,
+        filename: String,
+    ) -> DataFusionResult<()> {
+        context
+            .register_csv(&table_name, &filename, CsvReadOptions::new())
             .await?;
         Ok(())
     }
 
-    pub async fn query(&self, sql: &str) -> Result<Vec<RecordBatch>> {
-        self.ctx.sql(sql).await?.collect().await
+    async fn query(context: SessionContext, sql: String) -> DataFusionResult<Vec<RecordBatch>> {
+        context.sql(&sql).await?.collect().await
     }
 
-    pub async fn query_table(&self, sql: &str) -> Result<TableResult> {
-        let batches = self.query(sql).await?;
+    async fn query_table(context: SessionContext, sql: String) -> DataFusionResult<TableResult> {
+        let batches = Self::query(context, sql).await?;
         let columns = batches
             .first()
             .map(|batch| {
@@ -60,18 +68,22 @@ impl QueryEngine {
 
         Ok(TableResult { columns, rows })
     }
+}
 
-    pub fn execute(&self, sql: String) -> std::result::Result<TableResult, String> {
-        let runtime = tokio::runtime::Runtime::new().map_err(|error| error.to_string())?;
-        runtime
-            .block_on(self.query_table(&sql))
+impl DataService for DataFusionService {
+    fn open_csv(&self, table_name: String, filename: String) -> ServiceResult<()> {
+        self.runtime
+            .block_on(Self::register_csv(
+                self.context.clone(),
+                table_name,
+                filename,
+            ))
             .map_err(|error| error.to_string())
     }
 
-    pub fn open_csv2(&self, table_name: &str, filename: &str) -> std::result::Result<(), String> {
-        let runtime = tokio::runtime::Runtime::new().map_err(|error| error.to_string())?;
-        runtime
-            .block_on(self.open_csv(table_name, filename))
+    fn execute_sql(&self, sql: String) -> ServiceResult<TableResult> {
+        self.runtime
+            .block_on(Self::query_table(self.context.clone(), sql))
             .map_err(|error| error.to_string())
     }
 }

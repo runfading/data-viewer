@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 datafusion = { workspace = true }
 tokio = { workspace = true, features = ["full"] }
+app-types = { workspace = true }
+app-service = { workspace = true }

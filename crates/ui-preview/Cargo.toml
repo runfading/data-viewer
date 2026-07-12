@@ -1,0 +1,13 @@
+[package]
+name = "ui-preview"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+windows-reactor = { workspace = true }
+app-service = { workspace = true }
+app-types = { workspace = true }
+ui = { workspace = true }
+
+[build-dependencies]
+windows-reactor-setup = { git = "https://github.com/microsoft/windows-rs", branch = "master" }

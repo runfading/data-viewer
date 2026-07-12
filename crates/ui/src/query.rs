@@ -1,25 +1,24 @@
 use crate::{card, muted};
-use data::{QueryEngine, TableResult};
+use app_service::DataService;
+use app_types::TableResult;
+use std::sync::Arc;
 use windows_reactor::{
-    button, hstack, text_block, text_box, vstack, Element, ElementExt, HookRef, MutationTrigger,
-    RenderCx,
+    Element, ElementExt, MutationTrigger, RenderCx, button, hstack, text_block, text_box, vstack,
 };
 
 pub fn query_panel(
     cx: &mut RenderCx,
     run_query: MutationTrigger<TableResult>,
     is_loading: bool,
-    engine_ref: HookRef<QueryEngine>,
+    service: Arc<dyn DataService>,
 ) -> Element {
-    let (sql, set_sql) = cx.use_state("SELECT * FROM \"dataset_1\" LIMIT 200;".to_string());
-
-    let engine = engine_ref.get_cloned();
+    let (sql, set_sql) = cx.use_state("".to_string());
 
     let sql_for_query = sql.clone();
     let execute_query = move || {
-        let engine = engine.clone();
+        let service = service.clone();
         let sql = sql_for_query.clone();
-        run_query.fire(move || engine.execute(sql));
+        run_query.fire(move || service.execute_sql(sql));
     };
 
     card(

@@ -1,8 +1,8 @@
 use crate::{card, muted};
-use data::TableResult;
+use app_types::TableResult;
 use windows_reactor::{
-    border, hstack, scroll_view, text_block, vstack, Element, ElementExt,
-    MutationState, ScrollViewContentOrientation, ThemeRef, Thickness,
+    Element, ElementExt, MutationState, ScrollViewContentOrientation, ThemeRef, Thickness, border,
+    hstack, scroll_view, text_block, vstack,
 };
 
 pub fn result_panel(state: &MutationState<TableResult>) -> Element {

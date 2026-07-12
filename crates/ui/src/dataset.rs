@@ -1,16 +1,41 @@
 use crate::{card, muted};
-use data::QueryEngine;
+use app_service::DataService;
+use std::sync::Arc;
 use windows_reactor::{
-    border, button, text_block, vstack, ComboBox, Element, ElementExt, HookRef, IntoCallback,
-    ThemeRef, Thickness,
+    border, button, set_requested_theme, text_block, vstack, ComboBox, Element, ElementExt, RenderCx,
+    RequestedTheme, ThemeRef, Thickness,
 };
 
-pub fn dataset_panel(
-    query_state: HookRef<QueryEngine>,
-    theme_index: i32,
-    on_theme_changed: impl IntoCallback<i32>,
-) -> Element {
-    let file_summary = border(
+pub fn dataset_panel(cx: &mut RenderCx, service: Arc<dyn DataService>) -> Element {
+    let (dataset_state, open_dataset) = cx.use_mutation::<()>();
+
+    card(
+        vstack((
+            text_block("数据集").font_size(20.0).bold(),
+            muted("读取 CSV / Parquet 后，可直接用 SQL 查询。"),
+            button("打开文件")
+                .enabled(!dataset_state.is_loading())
+                .on_click(move || {
+                    let service = service.clone();
+                    open_dataset.fire(move || {
+                        service.open_csv(
+                            "pricing_record".to_string(),
+                            "D:\\code\\bevy-project\\data-viewer\\pricing_record.csv".to_string(),
+                        )
+                    });
+                })
+                .accent(),
+            file_summary(),
+            appearance(cx),
+            formats(),
+        ))
+        .spacing(16.0),
+    )
+}
+
+/// 说明
+fn file_summary() -> Element {
+    border(
         vstack((
             text_block("sample.parquet").bold(),
             muted("格式: PARQUET"),
@@ -23,23 +48,13 @@ pub fn dataset_panel(
     .border_brush(ThemeRef::ControlStrokeSecondary)
     .border_thickness(Thickness::uniform(1.0))
     .corner_radius(7.0)
-    .padding(Thickness::uniform(16.0));
+    .padding(Thickness::uniform(16.0))
+    .into()
+}
 
-    let appearance = border(
-        vstack((
-            text_block("外观").bold(),
-            ComboBox::new(["跟随系统", "浅色", "深色"])
-                .selected_index(theme_index)
-                .on_selection_changed(on_theme_changed),
-        ))
-        .spacing(10.0),
-    )
-    .border_brush(ThemeRef::ControlStrokeSecondary)
-    .border_thickness(Thickness::uniform(1.0))
-    .corner_radius(7.0)
-    .padding(Thickness::uniform(16.0));
-
-    let formats = border(
+/// 支持的格式说明
+fn formats() -> Element {
+    border(
         vstack((
             text_block("支持格式").bold(),
             muted(".csv  使用 read_csv_auto 自动识别"),
@@ -53,28 +68,35 @@ pub fn dataset_panel(
     .border_brush(ThemeRef::ControlStrokeSecondary)
     .border_thickness(Thickness::uniform(1.0))
     .corner_radius(7.0)
-    .padding(Thickness::uniform(16.0));
-
-    card(
-        vstack((
-            text_block("数据集").font_size(20.0).bold(),
-            muted("读取 CSV / Parquet 后，可直接用 SQL 查询。"),
-            button("打开文件")
-                .on_click(move || open_file(&query_state.borrow()))
-                .accent(),
-            Element::from(file_summary),
-            Element::from(appearance),
-            Element::from(formats),
-        ))
-        .spacing(16.0),
-    )
+    .padding(Thickness::uniform(16.0))
+    .into()
 }
 
-fn open_file(query_engine: &QueryEngine) {
-    query_engine
-        .open_csv2(
-            "pricing_record",
-            "D:\\code\\bevy-project\\data-viewer\\pricing_record.csv",
-        )
-        .unwrap();
+/// 外观菜单
+fn appearance(cx: &mut RenderCx) -> Element {
+    let (theme_index, set_theme_index) = cx.use_state(0_i32);
+
+    let on_theme_changed = move |index| {
+        set_theme_index.call(index);
+        set_requested_theme(match index {
+            1 => RequestedTheme::Light,
+            2 => RequestedTheme::Dark,
+            _ => RequestedTheme::Default,
+        });
+    };
+
+    border(
+        vstack((
+            text_block("外观").bold(),
+            ComboBox::new(["跟随系统", "浅色", "深色"])
+                .selected_index(theme_index)
+                .on_selection_changed(on_theme_changed),
+        ))
+        .spacing(10.0),
+    )
+    .border_brush(ThemeRef::ControlStrokeSecondary)
+    .border_thickness(Thickness::uniform(1.0))
+    .corner_radius(7.0)
+    .padding(Thickness::uniform(16.0))
+    .into()
 }

@@ -5,12 +5,18 @@ edition = "2024"
 
 [workspace]
 members = [
-    "crates/ui", "crates/data"
+    "crates/app-types",
+    "crates/app-service",
+    "crates/ui",
+    "crates/data",
+    "crates/ui-preview",
 ]
 
 [dependencies]
 windows-reactor = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
 ui = { workspace = true }
+data = { workspace = true }
+app-service = { workspace = true }
 
 [workspace.dependencies]
 windows-reactor = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
@@ -19,6 +25,8 @@ tokio = "1.52.3"
 
 ui = { path = "crates/ui" }
 data = { path = "crates/data" }
+app-types = { path = "crates/app-types" }
+app-service = { path = "crates/app-service" }
 
 [build-dependencies]
 windows-reactor-setup = { git = "https://github.com/microsoft/windows-rs", branch = "master" }
