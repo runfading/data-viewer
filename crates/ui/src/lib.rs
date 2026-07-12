@@ -1,4 +1,5 @@
 mod dataset;
+mod file_picker;
 mod query;
 mod result;
 

@@ -6,7 +6,7 @@ use windows_reactor::*;
 struct MockDataService;
 
 impl DataService for MockDataService {
-    fn open_csv(&self, _table_name: String, _filename: String) -> ServiceResult<()> {
+    fn open_dataset(&self, _table_name: String, _filename: String) -> ServiceResult<()> {
         Ok(())
     }
 

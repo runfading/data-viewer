@@ -7,3 +7,4 @@ edition = "2024"
 windows-reactor = { workspace = true }
 app-types = { workspace = true }
 app-service = { workspace = true }
+windows = { workspace = true }

@@ -25,14 +25,49 @@ impl DataFusionService {
         })
     }
 
-    async fn register_csv(
+    async fn register_dataset(
         context: SessionContext,
         table_name: String,
         filename: String,
     ) -> DataFusionResult<()> {
-        context
-            .register_csv(&table_name, &filename, CsvReadOptions::new())
-            .await?;
+        let extension = std::path::Path::new(&filename)
+            .extension()
+            .and_then(|value| value.to_str())
+            .unwrap_or_default()
+            .to_ascii_lowercase();
+
+        match extension.as_str() {
+            "csv" => {
+                context
+                    .register_csv(&table_name, &filename, CsvReadOptions::new())
+                    .await?;
+            }
+            "tsv" => {
+                context
+                    .register_csv(
+                        &table_name,
+                        &filename,
+                        CsvReadOptions::new().delimiter(b'\t'),
+                    )
+                    .await?;
+            }
+            "parquet" => {
+                context
+                    .register_parquet(&table_name, &filename, ParquetReadOptions::default())
+                    .await?;
+            }
+            "json" | "jsonl" | "ndjson" => {
+                context
+                    .register_json(&table_name, &filename, JsonReadOptions::default())
+                    .await?;
+            }
+            _ => {
+                return Err(datafusion::error::DataFusionError::Plan(format!(
+                    "unsupported data file: {filename}"
+                )));
+            }
+        }
+
         Ok(())
     }
 
@@ -71,9 +106,9 @@ impl DataFusionService {
 }
 
 impl DataService for DataFusionService {
-    fn open_csv(&self, table_name: String, filename: String) -> ServiceResult<()> {
+    fn open_dataset(&self, table_name: String, filename: String) -> ServiceResult<()> {
         self.runtime
-            .block_on(Self::register_csv(
+            .block_on(Self::register_dataset(
                 self.context.clone(),
                 table_name,
                 filename,
