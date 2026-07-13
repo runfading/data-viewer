@@ -1,5 +1,5 @@
 use crate::file_picker::pick_data_file;
-use crate::{card, muted};
+use crate::widget::{card, muted};
 use app_service::DataService;
 use std::path::Path;
 use std::sync::Arc;

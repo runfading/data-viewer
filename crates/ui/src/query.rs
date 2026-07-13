@@ -1,4 +1,4 @@
-use crate::{card, muted};
+use crate::widget::{card, muted};
 use app_service::DataService;
 use app_types::TableResult;
 use std::sync::Arc;

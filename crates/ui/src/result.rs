@@ -1,8 +1,8 @@
-use crate::{card, muted};
+use crate::widget::{card, muted, table_cell};
 use app_types::TableResult;
 use windows_reactor::{
-    Element, ElementExt, MutationState, ScrollViewContentOrientation, ThemeRef, Thickness, border,
-    hstack, scroll_view, text_block, vstack,
+    hstack, scroll_view, text_block, vstack, Element,
+    ElementExt, MutationState, ScrollViewContentOrientation, ThemeRef,
 };
 
 pub fn result_panel(state: &MutationState<TableResult>) -> Element {
@@ -68,16 +68,4 @@ fn table_result(result: &TableResult) -> Element {
         ))
         .spacing(6.0),
     )
-}
-
-fn table_cell(value: impl Into<String>, width: f64, bold: bool) -> Element {
-    let value = text_block(value).width(width);
-    let value = if bold { value.bold() } else { value };
-
-    border(value)
-        .width(width)
-        .padding(Thickness::xy(12.0, 9.0))
-        .border_brush(ThemeRef::DividerStroke)
-        .border_thickness(Thickness::uniform(1.0))
-        .into()
 }
